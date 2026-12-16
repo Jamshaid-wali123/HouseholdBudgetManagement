@@ -1,0 +1,102 @@
+
+@model HouseholdBudgetManagement.Models.ViewModels.BudgetCreateViewModel
+
+@{
+    ViewData["Title"] = "Edit Monthly Budget";
+}
+
+<div class="container mt-4">
+
+    <h2>Edit Monthly Budget</h2>
+
+    <p class="text-muted">
+        Update your category allocations and alert lower limits.
+    </p>
+
+    <hr />
+
+    <form asp-controller="Budget" asp-action="Edit" method="post">
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <input type="hidden" asp-for="Month" />
+        <input type="hidden" asp-for="Year" />
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Month</label>
+                <input class="form-control"
+                       value="@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(Model.Month)"
+                       readonly />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Year</label>
+                <input class="form-control"
+                       value="@Model.Year"
+                       readonly />
+            </div>
+        </div>
+
+        <h4 class="mt-4">Update Category Allocations</h4>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Category</th>
+                        <th>Allocated Amount (Rs.)</th>
+                        <th>Alert Lower Limit (Rs.)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (int i = 0; i < Model.Categories.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                @Model.Categories[i].CategoryName
+
+                                <input type="hidden"
+                                       asp-for="Categories[i].CategoryId" />
+
+                                <input type="hidden"
+                                       asp-for="Categories[i].CategoryName" />
+                            </td>
+
+                            <td>
+                                <input asp-for="Categories[i].AllocatedAmount"
+                                       type="number"
+                                       min="0"
+                                       step="0.01"
+                                       class="form-control" />
+                            </td>
+
+                            <td>
+                                <input asp-for="Categories[i].LowerLimitAmount"
+                                       type="number"
+                                       min="0"
+                                       step="0.01"
+                                       class="form-control" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Update Monthly Budget
+        </button>
+
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>

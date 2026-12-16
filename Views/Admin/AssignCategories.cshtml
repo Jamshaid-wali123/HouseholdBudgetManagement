@@ -1,0 +1,129 @@
+
+@model HouseholdBudgetManagement.Models.ViewModels.AssignCategoriesViewModel
+
+@{
+    ViewData["Title"] = "Assign Categories";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Manager Category Assignment</h2>
+
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Assign Expense Categories</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="AssignCategories" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        1. Household Budget Owner
+                    </label>
+
+                    <select asp-for="BudgetOwnerId"
+                            asp-items="Model.BudgetOwners"
+                            class="form-select">
+                        <option value="">
+                            Select household budget owner
+                        </option>
+                    </select>
+
+                    <small class="text-muted">
+                        Choose whose household budget the manager will access.
+                    </small>
+
+                    <span asp-validation-for="BudgetOwnerId"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        2. Category Manager
+                    </label>
+
+                    <select asp-for="ManagerId"
+                            asp-items="Model.Managers"
+                            class="form-select">
+                        <option value="">
+                            Select category manager
+                        </option>
+                    </select>
+
+                    <small class="text-muted">
+                        The manager's role, full name and email are displayed.
+                    </small>
+
+                    <span asp-validation-for="ManagerId"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <hr />
+
+                <h5>3. Select Expense Categories</h5>
+
+                <p class="text-muted">
+                    Select the categories this manager is allowed to manage.
+                </p>
+
+                @if (Model.Categories.Any())
+                {
+                    @foreach (var category in Model.Categories)
+                    {
+                        <div class="form-check border rounded p-3 mb-2">
+                            <input class="form-check-input ms-0 me-2"
+                                   type="checkbox"
+                                   name="SelectedCategoryIds"
+                                   value="@category.Id"
+                                   id="category_@category.Id"
+                                   checked="@Model.SelectedCategoryIds.Contains(category.Id)" />
+
+                            <label class="form-check-label fw-semibold"
+                                   for="category_@category.Id">
+                                @category.Name
+                            </label>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        No active expense categories found.
+                    </div>
+                }
+
+                <span asp-validation-for="SelectedCategoryIds"
+                      class="text-danger">
+                </span>
+
+                <hr />
+
+                <button type="submit"
+                        class="btn btn-success">
+                    Save Category Assignment
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Back to Admin Dashboard
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

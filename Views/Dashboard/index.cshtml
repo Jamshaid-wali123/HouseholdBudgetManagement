@@ -1,0 +1,451 @@
+
+@model HouseholdBudgetManagement.Models.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var monthName = System.Globalization.CultureInfo.CurrentCulture
+        .DateTimeFormat.GetMonthName(Model.Month);
+}
+
+<div class="container mt-4">
+
+    <!-- Dashboard Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+        <div>
+            <h2 class="fw-bold">Household Budget Dashboard</h2>
+
+            <p class="text-muted mb-0">
+                Monthly Overview - @monthName @Model.Year
+            </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a asp-controller="Budget"
+               asp-action="Create"
+               class="btn btn-primary">
+                + Create Monthly Budget
+            </a>
+
+            <a asp-controller="Budget"
+               asp-action="Edit"
+               asp-route-month="@Model.Month"
+               asp-route-year="@Model.Year"
+               class="btn btn-warning">
+                Edit Monthly Budget
+            </a>
+
+            <a asp-controller="Expenses"
+               asp-action="Create"
+               class="btn btn-success">
+                + Add Expense
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Success Message -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    <!-- Budget Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <!-- Total Allocated -->
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm bg-primary text-white h-100">
+
+                <div class="card-body">
+
+                    <h6>Total Allocated Budget</h6>
+
+                    <h3 class="fw-bold">
+                        Rs. @Model.TotalAllocated.ToString("N2")
+                    </h3>
+
+                    <small>Monthly allocation</small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Total Spent -->
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm bg-danger text-white h-100">
+
+                <div class="card-body">
+
+                    <h6>Total Expenses</h6>
+
+                    <h3 class="fw-bold">
+                        Rs. @Model.TotalSpent.ToString("N2")
+                    </h3>
+
+                    <small>Total money spent</small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Remaining Budget -->
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm bg-success text-white h-100">
+
+                <div class="card-body">
+
+                    <h6>Remaining Budget</h6>
+
+                    <h3 class="fw-bold">
+                        Rs. @Model.Remaining.ToString("N2")
+                    </h3>
+
+                    <small>Available balance</small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Charts -->
+    @if (Model.Categories != null && Model.Categories.Any())
+    {
+        <div class="row g-4 mb-4">
+
+            <!-- Pie Chart -->
+            <div class="col-lg-5">
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-header bg-white py-3">
+
+                        <h5 class="fw-bold mb-0">
+                            Category-wise Spending
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <canvas id="spendingPieChart"></canvas>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="col-lg-7">
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-header bg-white py-3">
+
+                        <h5 class="fw-bold mb-0">
+                            Budget Overview by Category
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <canvas id="budgetBarChart"></canvas>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    <!-- Category-wise Budget Details -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0 fw-bold">
+                Category-wise Budget Details
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.Categories == null || !Model.Categories.Any())
+            {
+                <div class="alert alert-info mb-0">
+
+                    <h5>No Monthly Budget Found</h5>
+
+                    <p class="mb-2">
+                        You haven't created a budget for
+                        @monthName @Model.Year yet.
+                    </p>
+
+                    <a asp-controller="Budget"
+                       asp-action="Create"
+                       class="btn btn-primary">
+                        Create Your First Budget
+                    </a>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-dark">
+
+                            <tr>
+                                <th>#</th>
+                                <th>Category</th>
+                                <th>Allocated Amount</th>
+                                <th>Spent Amount</th>
+                                <th>Remaining Amount</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @{
+                                int counter = 1;
+                            }
+
+                            @foreach (var category in Model.Categories)
+                            {
+                                <tr>
+
+                                    <td>@counter</td>
+
+                                    <td class="fw-semibold">
+                                        @category.CategoryName
+                                    </td>
+
+                                    <td>
+                                        Rs. @category.AllocatedAmount.ToString("N2")
+                                    </td>
+
+                                    <td class="text-danger">
+                                        Rs. @category.SpentAmount.ToString("N2")
+                                    </td>
+
+                                    <td class="text-success fw-semibold">
+                                        Rs. @category.Remaining.ToString("N2")
+                                    </td>
+
+                                </tr>
+
+                                counter++;
+                            }
+
+                        </tbody>
+
+                        <!-- Total Row -->
+                        <tfoot class="table-light fw-bold">
+
+                            <tr>
+
+                                <td colspan="2">
+                                    Total
+                                </td>
+
+                                <td>
+                                    Rs. @Model.TotalAllocated.ToString("N2")
+                                </td>
+
+                                <td>
+                                    Rs. @Model.TotalSpent.ToString("N2")
+                                </td>
+
+                                <td>
+                                    Rs. @Model.Remaining.ToString("N2")
+                                </td>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    @if (Model.Categories != null && Model.Categories.Any())
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+        <script>
+
+            const categoryLabels = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(
+                    Model.Categories.Select(c => c.CategoryName)
+                )
+            );
+
+            const spentAmounts = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(
+                    Model.Categories.Select(c => c.SpentAmount)
+                )
+            );
+
+            const allocatedAmounts = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(
+                    Model.Categories.Select(c => c.AllocatedAmount)
+                )
+            );
+
+            const remainingAmounts = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(
+                    Model.Categories.Select(c => c.Remaining)
+                )
+            );
+
+            const chartColors = [
+                '#0d6efd',
+                '#dc3545',
+                '#198754',
+                '#ffc107',
+                '#6f42c1',
+                '#fd7e14',
+                '#20c997',
+                '#6c757d'
+            ];
+
+            // Category-wise Spending Pie Chart
+            new Chart(document.getElementById('spendingPieChart'), {
+
+                type: 'pie',
+
+                data: {
+                    labels: categoryLabels,
+
+                    datasets: [{
+                        label: 'Amount Spent',
+                        data: spentAmounts,
+
+                        backgroundColor: categoryLabels.map(
+                            (_, index) => chartColors[index % chartColors.length]
+                        ),
+
+                        borderWidth: 1
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': Rs. ' +
+                                        Number(context.raw).toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+
+            });
+
+            // Budget Overview Bar Chart
+            new Chart(document.getElementById('budgetBarChart'), {
+
+                type: 'bar',
+
+                data: {
+                    labels: categoryLabels,
+
+                    datasets: [
+                        {
+                            label: 'Allocated',
+                            data: allocatedAmounts,
+                            backgroundColor: '#0d6efd'
+                        },
+
+                        {
+                            label: 'Spent',
+                            data: spentAmounts,
+                            backgroundColor: '#dc3545'
+                        },
+
+                        {
+                            label: 'Remaining',
+                            data: remainingAmounts,
+                            backgroundColor: '#198754'
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                callback: function(value) {
+                                    return 'Rs. ' +
+                                        Number(value).toLocaleString();
+                                }
+                            }
+                        }
+                    },
+
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+
+            });
+
+        </script>
+    }
+}

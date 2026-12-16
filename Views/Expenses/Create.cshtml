@@ -1,0 +1,188 @@
+
+@model HouseholdBudgetManagement.Models.ViewModels.ExpenseCreateViewModel
+
+@{
+    ViewData["Title"] = "Add Daily Expense";
+}
+
+<div class="container mt-4">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h2 class="fw-bold">Add Daily Expense</h2>
+        <p class="text-muted">
+            Record a new household expense.
+        </p>
+    </div>
+
+    <hr />
+
+    <!-- Logged-in User Information -->
+    <div class="alert alert-info">
+        <strong>Logged-in account:</strong>
+        @User.Identity?.Name
+    </div>
+
+    <!-- Expense Form -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Expense Information</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="Expenses"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <!-- Validation Summary -->
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                @if (Model.Allocations == null ||
+                     !Model.Allocations.Any())
+                {
+                    <div class="alert alert-warning">
+                        <h5>No Available Category Allocations</h5>
+
+                        <p class="mb-0">
+                            No available category allocations were found
+                            for the current month.
+                        </p>
+
+                        <p class="mb-0 mt-2">
+                            Please create a monthly budget first, or ask
+                            the budget owner to assign you a category.
+                        </p>
+                    </div>
+
+                    <a asp-controller="Dashboard"
+                       asp-action="Index"
+                       class="btn btn-secondary">
+                        Back to Dashboard
+                    </a>
+                }
+                else
+                {
+                    <!-- Category -->
+                    <div class="mb-3">
+
+                        <label asp-for="BudgetCategoryAllocationId"
+                               class="form-label fw-semibold">
+                            Select Category
+                        </label>
+
+                        <select asp-for="BudgetCategoryAllocationId"
+                                class="form-select">
+
+                            <option value="">
+                                -- Select Category --
+                            </option>
+
+                            @foreach (var allocation in Model.Allocations)
+                            {
+                                <option value="@allocation.AllocationId">
+                                    @allocation.CategoryName
+                                    (Remaining: Rs.
+                                    @allocation.RemainingAmount.ToString("N2"))
+                                </option>
+                            }
+
+                        </select>
+
+                        <span asp-validation-for="BudgetCategoryAllocationId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Expense Amount -->
+                    <div class="mb-3">
+
+                        <label asp-for="Amount"
+                               class="form-label fw-semibold">
+                            Expense Amount (Rs.)
+                        </label>
+
+                        <input asp-for="Amount"
+                               type="number"
+                               min="0.01"
+                               step="0.01"
+                               class="form-control"
+                               placeholder="Enter expense amount" />
+
+                        <span asp-validation-for="Amount"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Expense Date -->
+                    <div class="mb-3">
+
+                        <label asp-for="ExpenseDate"
+                               class="form-label fw-semibold">
+                            Expense Date
+                        </label>
+
+                        <input asp-for="ExpenseDate"
+                               type="date"
+                               class="form-control" />
+
+                        <span asp-validation-for="ExpenseDate"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+
+                        <label asp-for="Description"
+                               class="form-label fw-semibold">
+                            Description
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Enter expense details (optional)">
+                        </textarea>
+
+                        <span asp-validation-for="Description"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Save Expense
+                        </button>
+
+                        <a asp-controller="Dashboard"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+                            Back to Dashboard
+                        </a>
+
+                    </div>
+                }
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

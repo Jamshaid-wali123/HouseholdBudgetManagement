@@ -1,0 +1,118 @@
+
+@model HouseholdBudgetManagement.Models.ViewModels.MonthlyReportViewModel
+
+@{
+    ViewData["Title"] = "Monthly Expense Report";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Monthly Expense Report</h2>
+
+    <form asp-controller="MonthlyReports"
+          asp-action="Index"
+          method="get"
+          class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <label class="form-label">Month</label>
+            <select name="month" class="form-select">
+                @for (int i = 1; i <= 12; i++)
+                {
+                    <option value="@i" selected="@(Model.Month == i)">
+                        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Year</label>
+            <input type="number"
+                   name="year"
+                   class="form-control"
+                   value="@Model.Year"
+                   min="2000"
+                   max="2100" />
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                Generate Report
+            </button>
+        </div>
+    </form>
+
+    <h4 class="mb-3">@Model.MonthName @Model.Year</h4>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-primary">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Allocated</h6>
+                    <h3>Rs. @Model.TotalAllocated.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-danger">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Spent</h6>
+                    <h3 class="text-danger">Rs. @Model.TotalSpent.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-success">
+                <div class="card-body">
+                    <h6 class="text-muted">Remaining Balance</h6>
+                    <h3 class="text-success">Rs. @Model.RemainingAmount.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mb-3">Category-wise Report</h4>
+
+    @if (Model.Categories.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Category</th>
+                        <th>Allocated</th>
+                        <th>Spent</th>
+                        <th>Remaining</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <tr>
+                            <td>@category.CategoryName</td>
+                            <td>Rs. @category.AllocatedAmount.ToString("N2")</td>
+                            <td>Rs. @category.SpentAmount.ToString("N2")</td>
+                            <td>Rs. @category.RemainingAmount.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td>Total</td>
+                        <td>Rs. @Model.TotalAllocated.ToString("N2")</td>
+                        <td>Rs. @Model.TotalSpent.ToString("N2")</td>
+                        <td>Rs. @Model.RemainingAmount.ToString("N2")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            No budget allocations found for @Model.MonthName @Model.Year.
+        </div>
+    }
+</div>

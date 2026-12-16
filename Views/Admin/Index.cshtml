@@ -1,0 +1,93 @@
+
+@model HouseholdBudgetManagement.Models.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Admin Dashboard</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+        </div>
+    }
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Total Users</h5>
+                    <h2>@Model.TotalUsers</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Total Managers</h5>
+                    <h2>@Model.TotalManagers</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Total Categories</h5>
+                    <h2>@Model.TotalCategories</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Total Monthly Budgets</h5>
+                    <h2>@Model.TotalBudgets</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Total Expenses</h5>
+                    <h2>@Model.TotalExpenses</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <hr class="my-4" />
+
+    <h4>Manager Management</h4>
+
+    <div class="mt-3">
+        <a asp-controller="Admin"
+           asp-action="CreateManager"
+           class="btn btn-primary me-2">
+            Create Manager
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="AssignCategories"
+           class="btn btn-success">
+            Assign Categories
+        </a>
+    </div>
+
+</div>
