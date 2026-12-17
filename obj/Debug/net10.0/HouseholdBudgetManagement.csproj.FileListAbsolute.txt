@@ -198,3 +198,4 @@ E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\refint\Hou
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\HouseholdBudgetManagement.pdb
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\HouseholdBudgetManagement.genruntimeconfig.cache
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\ref\HouseholdBudgetManagement.dll
+E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\HouseholdBudgetManagement.sourcelink.json

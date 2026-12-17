@@ -1,0 +1,189 @@
+
+@model HouseholdBudgetManagement.Models.ViewModels.UserManagementViewModel
+
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>User Management</h2>
+            <p class="text-muted">
+                View and manage registered household users.
+            </p>
+        </div>
+
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <form asp-controller="UserManagement"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row g-2">
+                    <div class="col-md-9">
+                        <input type="text"
+                               name="searchTerm"
+                               value="@Model.SearchTerm"
+                               class="form-control"
+                               placeholder="Search by name or email..." />
+                    </div>
+
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Search
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Clear
+                        </a>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Registered Users</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Account Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Users.Any())
+                        {
+                            var count = 1;
+
+                            foreach (var user in Model.Users)
+                            {
+                                <tr>
+                                    <td>@count</td>
+
+                                    <td>@user.FullName</td>
+
+                                    <td>@user.Email</td>
+
+                                    <td>
+                                        <span class="badge bg-info text-dark">
+                                            @user.Role
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (user.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Inactive
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <form asp-controller="UserManagement"
+                                              asp-action="ToggleStatus"
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to @(user.IsActive ? "deactivate" : "activate") this account?');">
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@user.Id" />
+
+                                            <input type="hidden"
+                                                   name="searchTerm"
+                                                   value="@Model.SearchTerm" />
+
+                                            @if (user.IsActive)
+                                            {
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-danger">
+                                                    Deactivate
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-success">
+                                                    Activate
+                                                </button>
+                                            }
+                                        </form>
+                                    </td>
+                                </tr>
+
+                                count++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6"
+                                    class="text-center text-muted">
+                                    No users found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+            <p class="text-muted mb-0">
+                Total users found:
+                <strong>@Model.Users.Count</strong>
+            </p>
+
+        </div>
+    </div>
+
+</div>

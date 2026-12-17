@@ -1,0 +1,223 @@
+
+@model List<HouseholdBudgetManagement.Models.Entities.ActivityLog>
+
+@{
+    ViewData["Title"] = "Activity Logs";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Admin Activity Logs</h2>
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Back to Admin Dashboard
+        </a>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Search and Filter Activities</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="ActivityLogs"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row g-3">
+
+                    <!-- Search User -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            Search User
+                        </label>
+
+                        <input type="text"
+                               name="searchTerm"
+                               value="@ViewBag.SearchTerm"
+                               class="form-control"
+                               placeholder="Enter name or email" />
+
+                    </div>
+
+                    <!-- Action Filter -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            Activity Type
+                        </label>
+
+                        <select name="selectedAction"
+                                class="form-select">
+
+                            <option value="">
+                                All Activities
+                            </option>
+
+                            @if (ViewBag.ActionTypes != null)
+                            {
+                                foreach (string action in ViewBag.ActionTypes)
+                                {
+                                    if ((string?)ViewBag.SelectedAction == action)
+                                    {
+                                        <option value="@action" selected>
+                                            @action
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@action">
+                                            @action
+                                        </option>
+                                    }
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <!-- From Date -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            From Date
+                        </label>
+
+                        <input type="date"
+                               name="fromDate"
+                               value="@ViewBag.FromDate"
+                               class="form-control" />
+
+                    </div>
+
+                    <!-- To Date -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            To Date
+                        </label>
+
+                        <input type="date"
+                               name="toDate"
+                               value="@ViewBag.ToDate"
+                               class="form-control" />
+
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-12">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            <i class="bi bi-search"></i>
+                            Search
+                        </button>
+
+                        <a asp-controller="ActivityLogs"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+                            Clear Filters
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Activity Table -->
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
+            <h5 class="mb-0">Activity Records</h5>
+
+            <span class="badge bg-primary">
+                @Model.Count Records
+            </span>
+
+        </div>
+
+        <div class="card-body">
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    No activities found matching your filters.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-striped table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Action</th>
+                                <th>Description</th>
+                                <th>Date & Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @for (int i = 0; i < Model.Count; i++)
+                            {
+                                var activity = Model[i];
+
+                                <tr>
+
+                                    <td>@(i + 1)</td>
+
+                                    <td>
+                                        @(activity.User?.FullName ?? "Unknown User")
+                                    </td>
+
+                                    <td>
+                                        @(activity.User?.Email ?? "N/A")
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            @activity.Action
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @activity.Description
+                                    </td>
+
+                                    <td>
+                                        @activity.CreatedAt.ToLocalTime()
+                                            .ToString("dd MMM yyyy, hh:mm tt")
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

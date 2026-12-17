@@ -32,15 +32,26 @@ namespace HouseholdBudgetManagement.Controllers
                 .OrderBy(c => c.Name)
                 .ToListAsync();
 
+            // GET DEFAULT LOW BALANCE THRESHOLD FROM SYSTEM SETTINGS
+            var settings = await _context.SystemSettings
+                .FirstOrDefaultAsync();
+
+            decimal defaultThreshold =
+                settings?.DefaultLowBalanceThreshold ?? 1000m;
+
             var model = new BudgetCreateViewModel
             {
                 Month = DateTime.Today.Month,
                 Year = DateTime.Today.Year,
+
                 Categories = categories.Select(c =>
                     new BudgetCategoryInputViewModel
                     {
                         CategoryId = c.Id,
-                        CategoryName = c.Name
+                        CategoryName = c.Name,
+
+                        // APPLY SYSTEM DEFAULT
+                        LowerLimitAmount = defaultThreshold
                     }).ToList()
             };
 
@@ -130,6 +141,19 @@ namespace HouseholdBudgetManagement.Controllers
             }
 
             _context.MonthlyBudgets.Add(budget);
+            await _context.SaveChangesAsync();
+
+            // RECORD BUDGET CREATION ACTIVITY
+            var activity = new ActivityLog
+            {
+                UserId = userId,
+                Action = "Create Budget",
+                Description =
+                    $"Created monthly budget for {new DateTime(model.Year, model.Month, 1):MMMM yyyy}.",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.ActivityLogs.Add(activity);
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Monthly budget created successfully!";
@@ -269,6 +293,19 @@ namespace HouseholdBudgetManagement.Controllers
                 allocation.LowerLimitAmount = item.LowerLimitAmount;
             }
 
+            await _context.SaveChangesAsync();
+
+            // RECORD BUDGET EDIT ACTIVITY
+            var activity = new ActivityLog
+            {
+                UserId = userId,
+                Action = "Edit Budget",
+                Description =
+                    $"Updated monthly budget for {new DateTime(model.Year, model.Month, 1):MMMM yyyy}.",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.ActivityLogs.Add(activity);
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Monthly budget updated successfully!";

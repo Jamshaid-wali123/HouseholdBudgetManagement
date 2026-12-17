@@ -54,10 +54,26 @@ namespace HouseholdBudgetManagement.Controllers
             var model = new AdminDashboardViewModel
             {
                 TotalUsers = await _userManager.Users.CountAsync(),
+
+                ActiveUsers = await _userManager.Users
+                    .CountAsync(u => u.IsActive),
+
+                InactiveUsers = await _userManager.Users
+                    .CountAsync(u => !u.IsActive),
+
                 TotalManagers = allManagerIds.Count,
+
                 TotalCategories = await _context.Categories.CountAsync(),
+
                 TotalBudgets = await _context.MonthlyBudgets.CountAsync(),
-                TotalExpenses = await _context.Expenses.CountAsync()
+
+                TotalExpenses = await _context.Expenses.CountAsync(),
+
+                RecentActivities = await _context.ActivityLogs
+                    .Include(a => a.User)
+                    .OrderByDescending(a => a.CreatedAt)
+                    .Take(5)
+                    .ToListAsync()
             };
 
             return View(model);
@@ -92,9 +108,7 @@ namespace HouseholdBudgetManagement.Controllers
             }
 
             if (!ModelState.IsValid)
-            {
                 return View(model);
-            }
 
             var email = model.Email.Trim();
 
@@ -116,7 +130,8 @@ namespace HouseholdBudgetManagement.Controllers
                 FullName = model.FullName.Trim(),
                 UserName = email,
                 Email = email,
-                EmailConfirmed = true
+                EmailConfirmed = true,
+                IsActive = true
             };
 
             var createResult = await _userManager.CreateAsync(
@@ -127,9 +142,7 @@ namespace HouseholdBudgetManagement.Controllers
             if (!createResult.Succeeded)
             {
                 foreach (var error in createResult.Errors)
-                {
                     ModelState.AddModelError("", error.Description);
-                }
 
                 return View(model);
             }
@@ -144,12 +157,23 @@ namespace HouseholdBudgetManagement.Controllers
                 await _userManager.DeleteAsync(manager);
 
                 foreach (var error in roleResult.Errors)
-                {
                     ModelState.AddModelError("", error.Description);
-                }
 
                 return View(model);
             }
+
+            var activity = new ActivityLog
+            {
+                UserId = _userManager.GetUserId(User)!,
+                Action = "Create Manager",
+                Description =
+                    $"Created manager account: {manager.FullName} " +
+                    $"({manager.Email}) with role {model.SelectedRole}.",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.ActivityLogs.Add(activity);
+            await _context.SaveChangesAsync();
 
             TempData["Success"] =
                 "Manager account created successfully!";
@@ -176,7 +200,6 @@ namespace HouseholdBudgetManagement.Controllers
         {
             await PopulateAssignmentListsAsync(model);
 
-            // Validate budget owner.
             var validOwner = model.BudgetOwners.Any(
                 u => u.Value == model.BudgetOwnerId
             );
@@ -189,7 +212,6 @@ namespace HouseholdBudgetManagement.Controllers
                 );
             }
 
-            // Validate manager.
             var validManager = model.Managers.Any(
                 u => u.Value == model.ManagerId
             );
@@ -202,12 +224,10 @@ namespace HouseholdBudgetManagement.Controllers
                 );
             }
 
-            // Remove duplicate category IDs.
             var selectedIds = model.SelectedCategoryIds
                 .Distinct()
                 .ToList();
 
-            // Validate selected categories.
             var validCategoryIds = await _context.Categories
                 .Where(c =>
                     c.IsActive &&
@@ -231,11 +251,8 @@ namespace HouseholdBudgetManagement.Controllers
             }
 
             if (!ModelState.IsValid)
-            {
                 return View(model);
-            }
 
-            // Find existing permissions for this owner and manager.
             var existingPermissions =
                 await _context.UserCategoryPermissions
                     .Where(p =>
@@ -243,7 +260,6 @@ namespace HouseholdBudgetManagement.Controllers
                         p.UserId == model.ManagerId)
                     .ToListAsync();
 
-            // Replace previous assignments with new selections.
             _context.UserCategoryPermissions.RemoveRange(
                 existingPermissions
             );
@@ -262,6 +278,28 @@ namespace HouseholdBudgetManagement.Controllers
 
             await _context.SaveChangesAsync();
 
+            var manager = await _userManager.FindByIdAsync(model.ManagerId);
+            var owner = await _userManager.FindByIdAsync(model.BudgetOwnerId);
+
+            var categoryNames = await _context.Categories
+                .Where(c => selectedIds.Contains(c.Id))
+                .Select(c => c.Name)
+                .ToListAsync();
+
+            var activity = new ActivityLog
+            {
+                UserId = _userManager.GetUserId(User)!,
+                Action = "Assign Categories",
+                Description =
+                    $"Assigned categories ({string.Join(", ", categoryNames)}) " +
+                    $"to manager {manager?.FullName ?? "Unknown"} " +
+                    $"for budget owner {owner?.FullName ?? "Unknown"}.",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.ActivityLogs.Add(activity);
+            await _context.SaveChangesAsync();
+
             TempData["Success"] =
                 "Categories assigned to the manager successfully!";
 
@@ -272,7 +310,6 @@ namespace HouseholdBudgetManagement.Controllers
         private async Task PopulateAssignmentListsAsync(
             AssignCategoriesViewModel model)
         {
-            // Load household budget owners.
             var budgetOwnerIds = await _context.MonthlyBudgets
                 .Select(b => b.UserId)
                 .Distinct()
@@ -290,7 +327,6 @@ namespace HouseholdBudgetManagement.Controllers
                     Text = $"{u.FullName} | {u.Email}"
                 }).ToList();
 
-            // Find all manager accounts.
             var managerIds = new HashSet<string>();
 
             foreach (var role in _managerRoles)
@@ -298,9 +334,7 @@ namespace HouseholdBudgetManagement.Controllers
                 var users = await _userManager.GetUsersInRoleAsync(role);
 
                 foreach (var user in users)
-                {
                     managerIds.Add(user.Id);
-                }
             }
 
             var managers = await _userManager.Users
@@ -308,7 +342,6 @@ namespace HouseholdBudgetManagement.Controllers
                 .OrderBy(u => u.FullName)
                 .ToListAsync();
 
-            // Display role, name and email together.
             model.Managers = new List<SelectListItem>();
 
             foreach (var manager in managers)
@@ -327,7 +360,6 @@ namespace HouseholdBudgetManagement.Controllers
                 });
             }
 
-            // Load active expense categories.
             model.Categories = await _context.Categories
                 .Where(c => c.IsActive)
                 .OrderBy(c => c.Name)

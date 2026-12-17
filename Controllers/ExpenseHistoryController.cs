@@ -183,6 +183,8 @@ namespace HouseholdBudgetManagement.Controllers
                 .Include(e => e.BudgetCategoryAllocation)
                     .ThenInclude(a => a.MonthlyBudget)
                 .Include(e => e.BudgetCategoryAllocation)
+                    .ThenInclude(a => a.Category)
+                .Include(e => e.BudgetCategoryAllocation)
                     .ThenInclude(a => a.Expenses)
                 .FirstOrDefaultAsync(e => e.Id == id);
 
@@ -227,6 +229,15 @@ namespace HouseholdBudgetManagement.Controllers
             if (!canDelete)
                 return Forbid();
 
+            // Save expense details before deleting it.
+            var deletedAmount = expense.Amount;
+            var deletedCategory = allocation.Category.Name;
+            var deletedExpenseDate = expense.ExpenseDate;
+            var budgetOwnerName = await _context.Users
+                .Where(u => u.Id == budgetOwnerId)
+                .Select(u => u.FullName)
+                .FirstOrDefaultAsync() ?? "Unknown";
+
             // Calculate the remaining balance after deletion.
             var spentAfterDeletion = allocation.Expenses
                 .Where(e => e.Id != expense.Id)
@@ -254,6 +265,20 @@ namespace HouseholdBudgetManagement.Controllers
                     _context.Notifications.RemoveRange(oldNotifications);
                 }
             }
+
+            // RECORD DELETE EXPENSE ACTIVITY
+            var activity = new ActivityLog
+            {
+                UserId = userId,
+                Action = "Delete Expense",
+                Description =
+                    $"Deleted an expense of Rs. {deletedAmount:N2} " +
+                    $"under {deletedCategory} for {budgetOwnerName}. " +
+                    $"Original expense date: {deletedExpenseDate:dd MMM yyyy}.",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.ActivityLogs.Add(activity);
 
             await _context.SaveChangesAsync();
 

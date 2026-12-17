@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HouseholdBudgetManagement")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+064ff7ce686be9883696f528d3ec66e8bdb5fa20")]
 [assembly: System.Reflection.AssemblyProductAttribute("HouseholdBudgetManagement")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HouseholdBudgetManagement")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -45,7 +45,6 @@ namespace HouseholdBudgetManagement.Controllers
                 return View(model);
             }
 
-            // Check whether email already exists
             var existingUser = await _userManager.FindByEmailAsync(model.Email);
 
             if (existingUser != null)
@@ -57,12 +56,12 @@ namespace HouseholdBudgetManagement.Controllers
                 return View(model);
             }
 
-            // Create new user
             var user = new ApplicationUser
             {
                 FullName = model.FullName,
                 UserName = model.Email,
-                Email = model.Email
+                Email = model.Email,
+                IsActive = true
             };
 
             var result = await _userManager.CreateAsync(
@@ -71,14 +70,12 @@ namespace HouseholdBudgetManagement.Controllers
 
             if (result.Succeeded)
             {
-                // Assign normal User role automatically
                 var roleResult = await _userManager.AddToRoleAsync(
                     user,
                     "User");
 
                 if (!roleResult.Succeeded)
                 {
-                    // Remove account if role assignment fails
                     await _userManager.DeleteAsync(user);
 
                     foreach (var error in roleResult.Errors)
@@ -89,7 +86,6 @@ namespace HouseholdBudgetManagement.Controllers
                     return View(model);
                 }
 
-                // Sign in after successful registration
                 await _signInManager.SignInAsync(
                     user,
                     isPersistent: false);
@@ -143,6 +139,17 @@ namespace HouseholdBudgetManagement.Controllers
                 ModelState.AddModelError(
                     "",
                     "Invalid email or password.");
+
+                ViewData["ReturnUrl"] = returnUrl;
+                return View(model);
+            }
+
+            // Check whether account is active
+            if (!user.IsActive)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "Your account has been deactivated. Please contact the administrator.");
 
                 ViewData["ReturnUrl"] = returnUrl;
                 return View(model);

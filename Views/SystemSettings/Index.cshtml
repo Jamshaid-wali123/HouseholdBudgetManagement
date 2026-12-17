@@ -1,0 +1,154 @@
+
+@model HouseholdBudgetManagement.Models.ViewModels.SystemSettingViewModel
+
+@{
+    ViewData["Title"] = "System Settings";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">System Settings</h2>
+        <p class="text-muted">
+            Configure your Household Budget Management application.
+        </p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Application Configuration</h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-controller="SystemSettings"
+                  asp-action="Index"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <!-- Application Name -->
+                <div class="mb-4">
+                    <label asp-for="ApplicationName"
+                           class="form-label fw-semibold">
+                    </label>
+
+                    <input asp-for="ApplicationName"
+                           class="form-control"
+                           placeholder="Enter application name" />
+
+                    <span asp-validation-for="ApplicationName"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <!-- Currency -->
+                <div class="mb-4">
+                    <label asp-for="Currency"
+                           class="form-label fw-semibold">
+                    </label>
+
+                    <select asp-for="Currency"
+                            class="form-select">
+                        <option value="PKR">PKR - Pakistani Rupee</option>
+                        <option value="USD">USD - US Dollar</option>
+                        <option value="GBP">GBP - British Pound</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="INR">INR - Indian Rupee</option>
+                        <option value="AED">AED - UAE Dirham</option>
+                        <option value="SAR">SAR - Saudi Riyal</option>
+                    </select>
+
+                    <span asp-validation-for="Currency"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <!-- Low Balance Threshold -->
+                <div class="mb-4">
+                    <label asp-for="DefaultLowBalanceThreshold"
+                           class="form-label fw-semibold">
+                    </label>
+
+                    <input asp-for="DefaultLowBalanceThreshold"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           class="form-control" />
+
+                    <span asp-validation-for="DefaultLowBalanceThreshold"
+                          class="text-danger">
+                    </span>
+
+                    <small class="text-muted">
+                        This will be the default warning threshold
+                        for newly created budget allocations.
+                    </small>
+                </div>
+
+                <!-- Maintenance Mode -->
+                <div class="mb-4">
+                    <div class="form-check form-switch">
+
+                        <input asp-for="MaintenanceMode"
+                               class="form-check-input"
+                               role="switch" />
+
+                        <label asp-for="MaintenanceMode"
+                               class="form-check-label fw-semibold">
+                        </label>
+
+                    </div>
+
+                    <small class="text-muted">
+                        Maintenance mode is currently stored as a setting.
+                        It does not yet restrict user access.
+                    </small>
+                </div>
+
+                <hr />
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>
+                        Save Settings
+                    </button>
+
+                    <a asp-controller="Admin"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Back to Dashboard
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

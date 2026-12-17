@@ -55,12 +55,13 @@
                     </label>
 
                     <input asp-for="Email"
+                           type="email"
                            class="form-control"
-                           readonly />
+                           placeholder="Enter your email address" />
 
-                    <small class="text-muted">
-                        Email address cannot be changed here.
-                    </small>
+                    <span asp-validation-for="Email"
+                          class="text-danger">
+                    </span>
 
                 </div>
 

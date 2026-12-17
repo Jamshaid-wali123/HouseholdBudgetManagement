@@ -230,6 +230,21 @@ namespace HouseholdBudgetManagement.Controllers
                 }
             }
 
+            // RECORD CREATE EXPENSE ACTIVITY
+            var createActivity = new ActivityLog
+            {
+                UserId = userId,
+                Action = "Create Expense",
+                Description =
+                    $"Added an expense of Rs. {model.Amount:N2} " +
+                    $"under {allocation.Category.Name} for " +
+                    $"{allocation.MonthlyBudget.User.FullName}. " +
+                    $"Expense date: {model.ExpenseDate:dd MMM yyyy}.",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.ActivityLogs.Add(createActivity);
+
             await _context.SaveChangesAsync();
 
             TempData["Success"] =
@@ -347,6 +362,9 @@ namespace HouseholdBudgetManagement.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
+            // Store old amount for the activity description.
+            var oldAmount = expense.Amount;
+
             // Update the expense.
             expense.Amount = model.Amount;
             expense.Description = model.Description;
@@ -393,6 +411,21 @@ namespace HouseholdBudgetManagement.Controllers
                 // if the category balance is now above its threshold.
                 _context.Notifications.Remove(existingNotification);
             }
+
+            // RECORD EDIT EXPENSE ACTIVITY
+            var editActivity = new ActivityLog
+            {
+                UserId = userId,
+                Action = "Edit Expense",
+                Description =
+                    $"Updated an expense under {allocation.Category.Name}. " +
+                    $"Previous amount: Rs. {oldAmount:N2}. " +
+                    $"New amount: Rs. {model.Amount:N2}. " +
+                    $"Budget owner: {allocation.MonthlyBudget.UserId}.",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.ActivityLogs.Add(editActivity);
 
             await _context.SaveChangesAsync();
 

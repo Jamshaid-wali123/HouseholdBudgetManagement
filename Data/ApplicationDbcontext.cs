@@ -14,7 +14,7 @@ namespace HouseholdBudgetManagement.Data
         {
         }
 
-        // Six application database tables
+        // Application database tables
         public DbSet<Category> Categories { get; set; }
 
         public DbSet<MonthlyBudget> MonthlyBudgets { get; set; }
@@ -26,6 +26,11 @@ namespace HouseholdBudgetManagement.Data
         public DbSet<UserCategoryPermission> UserCategoryPermissions { get; set; }
 
         public DbSet<Notification> Notifications { get; set; }
+
+        public DbSet<ActivityLog> ActivityLogs { get; set; }
+
+        // System Settings
+        public DbSet<SystemSetting> SystemSettings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -165,6 +170,42 @@ namespace HouseholdBudgetManagement.Data
                     .WithMany(a => a.Notifications)
                     .HasForeignKey(n => n.BudgetCategoryAllocationId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // ACTIVITY LOG
+            builder.Entity<ActivityLog>(entity =>
+            {
+                entity.HasKey(a => a.Id);
+
+                entity.Property(a => a.Action)
+                    .IsRequired()
+                    .HasMaxLength(100);
+
+                entity.Property(a => a.Description)
+                    .IsRequired()
+                    .HasMaxLength(500);
+
+                entity.HasOne(a => a.User)
+                    .WithMany()
+                    .HasForeignKey(a => a.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // SYSTEM SETTINGS
+            builder.Entity<SystemSetting>(entity =>
+            {
+                entity.HasKey(s => s.Id);
+
+                entity.Property(s => s.ApplicationName)
+                    .IsRequired()
+                    .HasMaxLength(100);
+
+                entity.Property(s => s.Currency)
+                    .IsRequired()
+                    .HasMaxLength(10);
+
+                entity.Property(s => s.DefaultLowBalanceThreshold)
+                    .HasPrecision(18, 2);
             });
         }
     }

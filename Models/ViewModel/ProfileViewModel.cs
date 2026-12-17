@@ -10,6 +10,9 @@ namespace HouseholdBudgetManagement.Models.ViewModels
         [Display(Name = "Full Name")]
         public string FullName { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Email address is required.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        [StringLength(256)]
         [Display(Name = "Email Address")]
         public string Email { get; set; } = string.Empty;
     }
