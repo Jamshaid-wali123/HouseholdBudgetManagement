@@ -1,7 +1,6 @@
 
 using HouseholdBudgetManagement.Data;
 using HouseholdBudgetManagement.Models;
-using HouseholdBudgetManagement.Models.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -23,7 +22,6 @@ namespace HouseholdBudgetManagement.Controllers
             _userManager = userManager;
         }
 
-        // Display notifications
         public async Task<IActionResult> Index()
         {
             var userId = _userManager.GetUserId(User);
@@ -33,7 +31,7 @@ namespace HouseholdBudgetManagement.Controllers
 
             var notifications = await _context.Notifications
                 .Include(n => n.BudgetCategoryAllocation)
-                    .ThenInclude(a => a.Category)
+                .ThenInclude(a => a.Category)
                 .Where(n => n.UserId == userId)
                 .OrderByDescending(n => n.CreatedAt)
                 .ToListAsync();
@@ -41,7 +39,6 @@ namespace HouseholdBudgetManagement.Controllers
             return View(notifications);
         }
 
-        // Mark notification as read
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkAsRead(int id)

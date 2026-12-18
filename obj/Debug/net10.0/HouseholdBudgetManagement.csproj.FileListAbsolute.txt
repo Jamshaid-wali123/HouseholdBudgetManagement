@@ -111,6 +111,7 @@ E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\HouseholdB
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\HouseholdBudgetManagement.MvcApplicationPartsAssemblyInfo.cache
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\HouseholdBudgetManagement.RazorAssemblyInfo.cache
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\HouseholdBudgetManagement.RazorAssemblyInfo.cs
+E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\HouseholdBudgetManagement.sourcelink.json
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\rjimswa.dswa.cache.json
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
@@ -120,7 +121,7 @@ E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\scopedcss\
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\scopedcss\bundle\HouseholdBudgetManagement.styles.css
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\scopedcss\projectbundle\HouseholdBudgetManagement.bundle.scp.css
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\compressed\90k834106g-{0}-tchfgznwy8-tchfgznwy8.gz
-E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\compressed\3voe4pohkt-{0}-z006mgbdrf-z006mgbdrf.gz
+E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\compressed\3voe4pohkt-{0}-0vvkt12k5f-0vvkt12k5f.gz
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\compressed\9eh480rp12-{0}-b9sayid5wm-b9sayid5wm.gz
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\compressed\c7wgrf1c2n-{0}-61n19gt1b8-61n19gt1b8.gz
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\compressed\7uhlyf4pag-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
@@ -198,4 +199,3 @@ E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\refint\Hou
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\HouseholdBudgetManagement.pdb
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\HouseholdBudgetManagement.genruntimeconfig.cache
 E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\ref\HouseholdBudgetManagement.dll
-E:\Desktop\dotnetpractice\HouseholdBudgetManagement\obj\Debug\net10.0\HouseholdBudgetManagement.sourcelink.json

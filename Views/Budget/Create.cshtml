@@ -8,27 +8,43 @@
 <div class="container mt-4">
 
     <h2>Create Monthly Budget</h2>
+    <p class="text-muted">
+        Set your monthly budget and category-wise alert limits.
+    </p>
 
     <hr />
 
-    <form asp-controller="Budget" asp-action="Create" method="post">
+    <form asp-controller="Budget"
+          asp-action="Create"
+          method="post">
 
-        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All"
+             class="text-danger mb-3"></div>
 
         <div class="row mb-3">
 
             <div class="col-md-6">
                 <label asp-for="Month" class="form-label">Month</label>
-                <input asp-for="Month" type="number"
-                       min="1" max="12" class="form-control" />
-                <span asp-validation-for="Month" class="text-danger"></span>
+                <input asp-for="Month"
+                       type="number"
+                       min="1"
+                       max="12"
+                       class="form-control" />
+                <span asp-validation-for="Month"
+                      class="text-danger"></span>
             </div>
 
             <div class="col-md-6">
                 <label asp-for="Year" class="form-label">Year</label>
-                <input asp-for="Year" type="number"
-                       min="2000" max="2100" class="form-control" />
-                <span asp-validation-for="Year" class="text-danger"></span>
+                <input asp-for="Year"
+                       type="number"
+                       min="2000"
+                       max="2100"
+                       class="form-control" />
+                <span asp-validation-for="Year"
+                      class="text-danger"></span>
             </div>
 
         </div>
@@ -51,7 +67,9 @@
                     {
                         <tr>
                             <td>
-                                @Model.Categories[i].CategoryName
+                                <strong>
+                                    @Model.Categories[i].CategoryName
+                                </strong>
 
                                 <input type="hidden"
                                        asp-for="Categories[i].CategoryId" />
@@ -62,14 +80,30 @@
 
                             <td>
                                 <input asp-for="Categories[i].AllocatedAmount"
-                                       type="number" min="0" step="0.01"
-                                       class="form-control" />
+                                       type="number"
+                                       min="0"
+                                       step="0.01"
+                                       class="form-control"
+                                       required />
+
+                                <span asp-validation-for="Categories[i].AllocatedAmount"
+                                      class="text-danger"></span>
                             </td>
 
                             <td>
                                 <input asp-for="Categories[i].LowerLimitAmount"
-                                       type="number" min="0" step="0.01"
-                                       class="form-control" />
+                                       type="number"
+                                       min="0"
+                                       step="0.01"
+                                       class="form-control"
+                                       required />
+
+                                <span asp-validation-for="Categories[i].LowerLimitAmount"
+                                      class="text-danger"></span>
+
+                                <small class="text-muted">
+                                    Must not exceed allocated amount.
+                                </small>
                             </td>
                         </tr>
                     }
@@ -91,3 +125,7 @@
     </form>
 
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

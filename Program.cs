@@ -6,15 +6,24 @@ using HouseholdBudgetManagement.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// MVC Services
 builder.Services.AddControllersWithViews();
 
+// Database Connection
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("DefaultConnection string not found.");
+    ?? throw new InvalidOperationException(
+        "DefaultConnection string not found."
+    );
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+    options.UseMySql(
+        connectionString,
+        ServerVersion.AutoDetect(connectionString)
+    )
+);
 
+// Identity Configuration
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequiredLength = 8;
@@ -27,11 +36,13 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+// Security Stamp Validation
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 {
     options.ValidationInterval = TimeSpan.Zero;
 });
 
+// Authentication Cookie Configuration
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
@@ -40,46 +51,54 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 var app = builder.Build();
 
+// Database Seeders
 await DbSeeder.SeedRolesAndCategoriesAsync(app.Services);
 await AdminSeeder.CreateAdminAsync(app.Services);
 
+// Error Handling
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
+// Middleware Pipeline
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
 app.UseRouting();
 
 app.UseAuthentication();
 
-// MAINTENANCE MODE MIDDLEWARE
+// Maintenance Mode Middleware
 app.Use(async (context, next) =>
 {
-    var settings = context.RequestServices
+    var dbContext = context.RequestServices
         .GetRequiredService<ApplicationDbContext>();
 
-    var systemSettings = await settings.SystemSettings
+    var systemSettings = await dbContext.SystemSettings
         .AsNoTracking()
         .FirstOrDefaultAsync();
 
-    bool maintenanceMode = systemSettings?.MaintenanceMode ?? false;
+    bool maintenanceMode =
+        systemSettings?.MaintenanceMode ?? false;
 
     bool isAdmin = context.User.IsInRole("Admin");
 
     bool isMaintenancePage =
         context.Request.Path == "/Home/Maintenance";
 
-    // Allow administrators and the login page.
     bool isLoginPage =
         context.Request.Path == "/Account/Login";
+
+    bool isLogoutPage =
+        context.Request.Path == "/Account/Logout";
 
     if (maintenanceMode &&
         !isAdmin &&
         !isMaintenancePage &&
-        !isLoginPage)
+        !isLoginPage &&
+        !isLogoutPage)
     {
         context.Response.Redirect("/Home/Maintenance");
         return;
@@ -90,8 +109,13 @@ app.Use(async (context, next) =>
 
 app.UseAuthorization();
 
+// Diagnostic Test Endpoint
+app.MapGet("/test", () => "APPLICATION IS WORKING");
+
+// Default MVC Route
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}"
+);
 
 app.Run();

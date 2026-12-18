@@ -24,6 +24,8 @@ namespace HouseholdBudgetManagement.Controllers
             _userManager = userManager;
         }
 
+        // CREATE MONTHLY BUDGET
+
         [HttpGet]
         public async Task<IActionResult> Create()
         {
@@ -32,7 +34,6 @@ namespace HouseholdBudgetManagement.Controllers
                 .OrderBy(c => c.Name)
                 .ToListAsync();
 
-            // GET DEFAULT LOW BALANCE THRESHOLD FROM SYSTEM SETTINGS
             var settings = await _context.SystemSettings
                 .FirstOrDefaultAsync();
 
@@ -49,8 +50,7 @@ namespace HouseholdBudgetManagement.Controllers
                     {
                         CategoryId = c.Id,
                         CategoryName = c.Name,
-
-                        // APPLY SYSTEM DEFAULT
+                        AllocatedAmount = 0,
                         LowerLimitAmount = defaultThreshold
                     }).ToList()
             };
@@ -60,7 +60,8 @@ namespace HouseholdBudgetManagement.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(BudgetCreateViewModel model)
+        public async Task<IActionResult> Create(
+            BudgetCreateViewModel model)
         {
             var userId = _userManager.GetUserId(User);
 
@@ -74,14 +75,17 @@ namespace HouseholdBudgetManagement.Controllers
 
             if (model.Categories == null ||
                 model.Categories.Count != categories.Count ||
-                model.Categories.Select(c => c.CategoryId).Distinct().Count()
-                    != model.Categories.Count ||
+                model.Categories.Select(c => c.CategoryId)
+                    .Distinct().Count() != model.Categories.Count ||
                 model.Categories.Any(c =>
-                    !categories.Any(dbCategory => dbCategory.Id == c.CategoryId)))
+                    !categories.Any(db => db.Id == c.CategoryId)))
             {
-                ModelState.AddModelError("", "Invalid category information.");
+                ModelState.AddModelError(
+                    "",
+                    "Invalid category information.");
             }
 
+            // VALIDATE LOWER LIMIT
             if (model.Categories != null)
             {
                 foreach (var item in model.Categories)
@@ -90,6 +94,9 @@ namespace HouseholdBudgetManagement.Controllers
                     {
                         ModelState.AddModelError(
                             "",
+                            $"Category: {item.CategoryName}. " +
+                            $"Allocated Amount: Rs. {item.AllocatedAmount:N2}. " +
+                            $"Lower Limit: Rs. {item.LowerLimitAmount:N2}. " +
                             "Lower limit cannot exceed allocated amount.");
                     }
                 }
@@ -114,7 +121,8 @@ namespace HouseholdBudgetManagement.Controllers
                     foreach (var item in model.Categories)
                     {
                         item.CategoryName = categories
-                            .FirstOrDefault(c => c.Id == item.CategoryId)?.Name ?? "";
+                            .FirstOrDefault(c =>
+                                c.Id == item.CategoryId)?.Name ?? "";
                     }
                 }
 
@@ -129,7 +137,7 @@ namespace HouseholdBudgetManagement.Controllers
                 CreatedAt = DateTime.UtcNow
             };
 
-            foreach (var item in model.Categories)
+            foreach (var item in model.Categories!)
             {
                 budget.CategoryAllocations.Add(
                     new BudgetCategoryAllocation
@@ -143,7 +151,6 @@ namespace HouseholdBudgetManagement.Controllers
             _context.MonthlyBudgets.Add(budget);
             await _context.SaveChangesAsync();
 
-            // RECORD BUDGET CREATION ACTIVITY
             var activity = new ActivityLog
             {
                 UserId = userId,
@@ -156,7 +163,8 @@ namespace HouseholdBudgetManagement.Controllers
             _context.ActivityLogs.Add(activity);
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = "Monthly budget created successfully!";
+            TempData["Success"] =
+                "Monthly budget created successfully!";
 
             return RedirectToAction("Index", "Dashboard");
         }
@@ -164,7 +172,9 @@ namespace HouseholdBudgetManagement.Controllers
         // EDIT EXISTING MONTHLY BUDGET
 
         [HttpGet]
-        public async Task<IActionResult> Edit(int? month, int? year)
+        public async Task<IActionResult> Edit(
+            int? month,
+            int? year)
         {
             var userId = _userManager.GetUserId(User);
 
@@ -183,12 +193,14 @@ namespace HouseholdBudgetManagement.Controllers
                     b.Year == selectedYear);
 
             if (budget == null)
-                return NotFound("Your monthly budget was not found.");
+                return NotFound(
+                    "Your monthly budget was not found.");
 
             var model = new BudgetCreateViewModel
             {
                 Month = budget.Month,
                 Year = budget.Year,
+
                 Categories = budget.CategoryAllocations
                     .Select(a => new BudgetCategoryInputViewModel
                     {
@@ -206,7 +218,8 @@ namespace HouseholdBudgetManagement.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(BudgetCreateViewModel model)
+        public async Task<IActionResult> Edit(
+            BudgetCreateViewModel model)
         {
             var userId = _userManager.GetUserId(User);
 
@@ -224,7 +237,8 @@ namespace HouseholdBudgetManagement.Controllers
                     b.Year == model.Year);
 
             if (budget == null)
-                return NotFound("Your monthly budget was not found.");
+                return NotFound(
+                    "Your monthly budget was not found.");
 
             var categories = await _context.Categories
                 .Where(c => c.IsActive)
@@ -233,13 +247,15 @@ namespace HouseholdBudgetManagement.Controllers
 
             if (model.Categories == null ||
                 model.Categories.Count != budget.CategoryAllocations.Count ||
-                model.Categories.Select(c => c.CategoryId).Distinct().Count()
-                    != model.Categories.Count ||
+                model.Categories.Select(c => c.CategoryId)
+                    .Distinct().Count() != model.Categories.Count ||
                 model.Categories.Any(c =>
                     !budget.CategoryAllocations.Any(a =>
                         a.CategoryId == c.CategoryId)))
             {
-                ModelState.AddModelError("", "Invalid category information.");
+                ModelState.AddModelError(
+                    "",
+                    "Invalid category information.");
             }
 
             if (model.Categories != null)
@@ -247,25 +263,32 @@ namespace HouseholdBudgetManagement.Controllers
                 foreach (var item in model.Categories)
                 {
                     var allocation = budget.CategoryAllocations
-                        .FirstOrDefault(a => a.CategoryId == item.CategoryId);
+                        .FirstOrDefault(a =>
+                            a.CategoryId == item.CategoryId);
 
                     if (allocation == null)
                         continue;
 
-                    decimal alreadySpent = allocation.Expenses.Sum(e => e.Amount);
+                    decimal alreadySpent =
+                        allocation.Expenses.Sum(e => e.Amount);
 
                     if (item.AllocatedAmount < alreadySpent)
                     {
                         ModelState.AddModelError(
                             "",
-                            $"The allocation for {allocation.Category.Name} cannot be less than its existing expenses (Rs. {alreadySpent:N2}).");
+                            $"The allocation for {allocation.Category.Name} " +
+                            $"cannot be less than its existing expenses " +
+                            $"(Rs. {alreadySpent:N2}).");
                     }
 
                     if (item.LowerLimitAmount > item.AllocatedAmount)
                     {
                         ModelState.AddModelError(
                             "",
-                            $"The lower limit for {allocation.Category.Name} cannot exceed its allocated amount.");
+                            $"Category: {allocation.Category.Name}. " +
+                            $"Allocated Amount: Rs. {item.AllocatedAmount:N2}. " +
+                            $"Lower Limit: Rs. {item.LowerLimitAmount:N2}. " +
+                            "Lower limit cannot exceed allocated amount.");
                     }
                 }
             }
@@ -277,25 +300,29 @@ namespace HouseholdBudgetManagement.Controllers
                     foreach (var item in model.Categories)
                     {
                         item.CategoryName = categories
-                            .FirstOrDefault(c => c.Id == item.CategoryId)?.Name ?? "";
+                            .FirstOrDefault(c =>
+                                c.Id == item.CategoryId)?.Name ?? "";
                     }
                 }
 
                 return View(model);
             }
 
-            foreach (var item in model.Categories)
+            foreach (var item in model.Categories!)
             {
                 var allocation = budget.CategoryAllocations
-                    .First(a => a.CategoryId == item.CategoryId);
+                    .First(a =>
+                        a.CategoryId == item.CategoryId);
 
-                allocation.AllocatedAmount = item.AllocatedAmount;
-                allocation.LowerLimitAmount = item.LowerLimitAmount;
+                allocation.AllocatedAmount =
+                    item.AllocatedAmount;
+
+                allocation.LowerLimitAmount =
+                    item.LowerLimitAmount;
             }
 
             await _context.SaveChangesAsync();
 
-            // RECORD BUDGET EDIT ACTIVITY
             var activity = new ActivityLog
             {
                 UserId = userId,
@@ -308,7 +335,8 @@ namespace HouseholdBudgetManagement.Controllers
             _context.ActivityLogs.Add(activity);
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = "Monthly budget updated successfully!";
+            TempData["Success"] =
+                "Monthly budget updated successfully!";
 
             return RedirectToAction("Index", "Dashboard");
         }
